@@ -15,11 +15,23 @@ LABEL = (
 )
 
 
+def validate_label(label: str) -> None:
+    """Reject a label that breaks the bounty limits before writing it.
+
+    `assert` is stripped under `python -O`, so a gate written as an
+    assertion silently disappears in optimised runs; an explicit
+    ValueError survives every interpreter flag.
+    """
+    if "\n" in label:
+        raise ValueError("label must be a single line")
+    if not 1 <= len(label) <= 180:
+        raise ValueError("label must be 1-180 characters")
+    if len(label.split()) > 25:
+        raise ValueError("label must be at most 25 words")
+
+
 def main() -> None:
-    words = LABEL.split()
-    assert "\n" not in LABEL, "label must be a single line"
-    assert 1 <= len(LABEL) <= 180, "label must be 1-180 characters"
-    assert len(words) <= 25, "label must be at most 25 words"
+    validate_label(LABEL)
     out_dir = (
         os.environ.get("MAKEFUN_OUTPUT_DIR")
         or os.environ.get("OUT_DIR")
